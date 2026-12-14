@@ -30,21 +30,30 @@ The original [Pomsky](https://github.com/pomsky-lang/pomsky) is written in Rust.
 
 | Module | Artifact | Description |
 |--------|----------|-------------|
-| `syntax` | `ru.kode.pomsky-kt:syntax` | Lexer, parser, AST, Unicode data |
-| `lib` | `ru.kode.pomsky-kt:lib` | Compiler, optimizer, linter, formatter, analysis tools |
-| `decompiler` | `ru.kode.pomsky-kt:decompiler` | Regex to Pomsky DSL converter + explainer |
-| `dsl` | `ru.kode.pomsky-kt:dsl` | Type-safe Kotlin builder API |
+| `syntax` | `com.rinekri.pomsky-kt:syntax` | Lexer, parser, AST, Unicode data |
+| `lib` | `com.rinekri.pomsky-kt:lib` | Compiler, optimizer, linter, formatter, analysis tools |
+| `decompiler` | `com.rinekri.pomsky-kt:decompiler` | Regex to Pomsky DSL converter + explainer |
+| `dsl` | `com.rinekri.pomsky-kt:dsl` | Type-safe Kotlin builder API |
 | `ffi` | _(native library)_ | C-compatible shared library (`.dylib`/`.so`/`.dll`) |
 | `cli` | _(native binary)_ | Command-line tool with 8 subcommands |
+
+### Migrating from `ru.kode.pomsky-kt`
+
+Versions up to 0.19.0 were published as `ru.kode.pomsky-kt`; 0.19.1 and later are `com.rinekri.pomsky-kt`. To switch:
+
+1. Replace the dependency group `ru.kode.pomsky-kt` with `com.rinekri.pomsky-kt` (artifact names are unchanged).
+2. Replace the import prefix `ru.kode.pomskykt` with `com.rinekri.pomskykt`.
+
+The API is otherwise identical.
 
 ## Usage
 
 ### Compile Pomsky to Regex
 
 ```kotlin
-import ru.kode.pomskykt.Expr
-import ru.kode.pomskykt.options.CompileOptions
-import ru.kode.pomskykt.options.RegexFlavor
+import com.rinekri.pomskykt.Expr
+import com.rinekri.pomskykt.options.CompileOptions
+import com.rinekri.pomskykt.options.RegexFlavor
 
 val (regex, diagnostics, tests) = Expr.parseAndCompile(
     "'hello' | 'world'",
@@ -56,8 +65,8 @@ println(regex) // hello|world
 ### Decompile Regex to Pomsky
 
 ```kotlin
-import ru.kode.pomskykt.decompiler.Decompiler
-import ru.kode.pomskykt.options.RegexFlavor
+import com.rinekri.pomskykt.decompiler.Decompiler
+import com.rinekri.pomskykt.options.RegexFlavor
 
 val result = Decompiler.decompile(
     "^(\\[PROJ-\\d+\\])+\\[(ios|android|core)\\] .+",
@@ -115,7 +124,7 @@ println(regex) // xy|yx
 ### Kotlin DSL
 
 ```kotlin
-import ru.kode.pomskykt.dsl.pomsky
+import com.rinekri.pomskykt.dsl.pomsky
 
 val pattern = pomsky {
     start
@@ -134,8 +143,8 @@ println("PROJ-123".matches(regex)) // true
 Rate patterns 1-10 for ReDoS risk:
 
 ```kotlin
-import ru.kode.pomskykt.analysis.ComplexityScorer
-import ru.kode.pomskykt.decompiler.Decompiler
+import com.rinekri.pomskykt.analysis.ComplexityScorer
+import com.rinekri.pomskykt.decompiler.Decompiler
 
 val ir = Decompiler.parse("(a+)+b", RegexFlavor.Java)
 val report = ComplexityScorer.score(ir)
@@ -148,7 +157,7 @@ report.factors.forEach { println("  - ${it.description} (+${it.points})") }
 Auto-generate matching and non-matching sample strings:
 
 ```kotlin
-import ru.kode.pomskykt.analysis.TestGenerator
+import com.rinekri.pomskykt.analysis.TestGenerator
 
 val ir = Decompiler.parse("[A-Z]{2}\\d{4}", RegexFlavor.Java)
 val tests = TestGenerator.generate(ir)
@@ -161,7 +170,7 @@ println("No match: ${tests.nonMatching}") // [a0000, AA123, ...]
 Compare two patterns structurally:
 
 ```kotlin
-import ru.kode.pomskykt.analysis.RegexDiff
+import com.rinekri.pomskykt.analysis.RegexDiff
 
 val a = Decompiler.parse("[a-z]+", RegexFlavor.Java)
 val b = Decompiler.parse("[a-zA-Z]+", RegexFlavor.Java)
@@ -175,7 +184,7 @@ diff.onlyInB.forEach { println("B adds: ${it.description}") }
 Generate typed Kotlin data classes from named captures:
 
 ```kotlin
-import ru.kode.pomskykt.analysis.CaptureInference
+import com.rinekri.pomskykt.analysis.CaptureInference
 
 val result = CaptureInference.inferGroups(
     ":year([digit]{4}) '-' :month([digit]{2}) '-' :day([digit]{2})",
@@ -195,7 +204,7 @@ println(result?.code)
 ASCII visualization of pattern structure:
 
 ```kotlin
-import ru.kode.pomskykt.analysis.RailroadDiagram
+import com.rinekri.pomskykt.analysis.RailroadDiagram
 
 val ir = Decompiler.parse("cat|dog|bird", RegexFlavor.Java)
 println(RailroadDiagram.render(ir))
@@ -209,8 +218,8 @@ println(RailroadDiagram.render(ir))
 Test patterns across flavors for correctness:
 
 ```kotlin
-import ru.kode.pomskykt.analysis.PatternFuzzer
-import ru.kode.pomskykt.options.RegexFlavor
+import com.rinekri.pomskykt.analysis.PatternFuzzer
+import com.rinekri.pomskykt.options.RegexFlavor
 
 val report = PatternFuzzer.fuzz(
     patterns = listOf("'hello'", "[digit]+", "^ [word]+ $"),
@@ -224,7 +233,7 @@ println("${report.totalPatterns} patterns, ${report.mismatches.size} mismatches"
 Measure regex matching throughput:
 
 ```kotlin
-import ru.kode.pomskykt.analysis.RegexBenchmark
+import com.rinekri.pomskykt.analysis.RegexBenchmark
 
 val result = RegexBenchmark.benchmark(
     "'hello' | 'world'",
@@ -280,8 +289,8 @@ val (regex, diagnostics, _) = Expr.parseAndCompile("([word]+ '.')+")
 ### Auto-Formatter
 
 ```kotlin
-import ru.kode.pomskykt.format.PomskyFormatter
-import ru.kode.pomskykt.format.FormatOptions
+import com.rinekri.pomskykt.format.PomskyFormatter
+import com.rinekri.pomskykt.format.FormatOptions
 
 val formatted = PomskyFormatter.format(
     "let x='hello';x|'world'",
@@ -432,4 +441,4 @@ Kotlin Multiplatform port of [Pomsky](https://github.com/pomsky-lang/pomsky) by 
 
 ## License
 
-MIT
+MIT, see [LICENSE](LICENSE).

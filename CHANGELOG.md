@@ -2,6 +2,13 @@
 
 All notable changes to pomsky-kt will be documented in this file.
 
+## [0.19.1] - 2026-12-14
+
+### Changed
+
+- **Maven coordinates** — artifacts are now published as `com.rinekri.pomsky-kt:<module>` from [github.com/rinekri/pomsky-kt](https://github.com/rinekri/pomsky-kt).
+- **Kotlin packages** — `ru.kode.pomskykt.*` renamed to `com.rinekri.pomskykt.*`. Code is otherwise identical to `ru.kode.pomsky-kt` 0.19.0. See "Migrating from `ru.kode.pomsky-kt`" in the README.
+
 ## [0.19.0] - 2026-10-24
 
 ### Added
