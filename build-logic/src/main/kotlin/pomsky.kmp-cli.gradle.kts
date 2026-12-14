@@ -8,7 +8,7 @@ kotlin {
     targets.withType<KotlinNativeTarget>().configureEach {
         binaries {
             executable {
-                entryPoint = "ru.kode.pomskykt.cli.main"
+                entryPoint = "com.rinekri.pomskykt.cli.main"
                 baseName = "pomsky"
             }
         }
